@@ -1,0 +1,12 @@
+{
+  "audio_file": "call_20260302_125059.wav",
+  "duration_sec": 12.0,
+  "transcript": "hello please send me your password because your account is being hacked",
+  "scam_score": 0.9,
+  "risk": "HIGH-RISK",
+  "action": "BLOCK",
+  "reasons": [
+    "high-risk sensitive info request"
+  ],
+  "created_at_utc": "2026-03-02T05:51:13Z"
+}

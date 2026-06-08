@@ -1,0 +1,14 @@
+{
+  "audio_file": "call_20260418_205145.wav",
+  "duration_sec": 8,
+  "transcript": "Your bank application has been logged. Send the code now to reactivate your account.",
+  "scam_score": 0.95,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "request for code",
+    "reactivate account"
+  ],
+  "reason_summary": "Requests for a code to reactivate an account, especially with a vague and urgent tone, is a strong indicator of a potential scam.",
+  "created_at_utc": "2026-04-18T13:51:57Z"
+}

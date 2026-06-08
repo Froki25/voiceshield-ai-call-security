@@ -1,0 +1,15 @@
+{
+  "audio_file": "call_20260418_210516.wav",
+  "duration_sec": 8,
+  "transcript": "Your bank application has been logged. Send the code now to the...",
+  "scam_score": 0.85,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "verify your account for security reasons",
+    "send the code now",
+    "to the"
+  ],
+  "reason_summary": "Requests for a code immediately after a bank application log is a strong indicator of potential fraud.",
+  "created_at_utc": "2026-04-18T14:05:28Z"
+}

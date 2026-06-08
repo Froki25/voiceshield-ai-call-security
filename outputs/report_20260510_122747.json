@@ -1,0 +1,11 @@
+{
+  "audio_file": "call_20260510_122739.wav",
+  "duration_sec": 5,
+  "transcript": "Hello, my name is Ibrahim. Let's go have dinner.",
+  "scam_score": 0.0,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [],
+  "reason_summary": "This is a polite and normal greeting.",
+  "created_at_utc": "2026-05-10T05:27:47Z"
+}

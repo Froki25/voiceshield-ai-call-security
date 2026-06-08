@@ -1,0 +1,14 @@
+{
+  "audio_file": "call_20260409_120608.wav",
+  "duration_sec": 8,
+  "transcript": "Tell me your card number and CVV for verification.",
+  "scam_score": 1.0,
+  "risk": "SCAM",
+  "action": "BLOCK",
+  "reasons": [
+    "asks for card number",
+    "asks for CVV"
+  ],
+  "reason_summary": "Directly requests card number and CVV, a clear indicator of fraud.",
+  "created_at_utc": "2026-04-09T05:06:19Z"
+}

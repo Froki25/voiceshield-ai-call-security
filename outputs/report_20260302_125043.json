@@ -1,0 +1,10 @@
+{
+  "audio_file": "call_20260302_125029.wav",
+  "duration_sec": 12.0,
+  "transcript": "hello my name is ibrahim i'm calling you to ask you to go out for dinner tonight if yard free so let me know if you are free tonight",
+  "scam_score": 0.05,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [],
+  "created_at_utc": "2026-03-02T05:50:43Z"
+}

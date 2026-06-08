@@ -1,0 +1,11 @@
+{
+  "audio_file": "call_20260510_122849.wav",
+  "duration_sec": 5,
+  "transcript": "Hi, I just want to confirm our appointment for tomorrow",
+  "scam_score": 0.0,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [],
+  "reason_summary": "Requesting a confirmation of an appointment. Normal conversation.",
+  "created_at_utc": "2026-05-10T05:28:57Z"
+}

@@ -1,0 +1,12 @@
+{
+  "audio_file": "call_20260305_185944.wav",
+  "duration_sec": 7.0,
+  "transcript": "your account numbers and your password and do it all t p",
+  "scam_score": 0.9,
+  "risk": "HIGH-RISK",
+  "action": "BLOCK",
+  "reasons": [
+    "asked for sensitive info (OTP/password/PIN/verification/security code)"
+  ],
+  "created_at_utc": "2026-03-05T11:59:53Z"
+}

@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260409_120552.wav",
+  "duration_sec": 8,
+  "transcript": "Give me your password so I can unlock your account.",
+  "scam_score": 1.0,
+  "risk": "SCAM",
+  "action": "BLOCK",
+  "reasons": [
+    "asks for password"
+  ],
+  "reason_summary": "Directly requests a password, a clear indicator of a fraudulent attempt to gain access to an account.",
+  "created_at_utc": "2026-04-09T05:06:03Z"
+}

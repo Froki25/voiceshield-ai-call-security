@@ -1,0 +1,12 @@
+{
+  "audio_file": "call_20260305_185743.wav",
+  "duration_sec": 5.0,
+  "transcript": "",
+  "scam_score": 0.0,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [
+    "empty transcript"
+  ],
+  "created_at_utc": "2026-03-05T11:57:49Z"
+}

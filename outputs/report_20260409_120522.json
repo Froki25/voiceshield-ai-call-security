@@ -1,0 +1,11 @@
+{
+  "audio_file": "call_20260409_120510.wav",
+  "duration_sec": 8,
+  "transcript": "Hi, this is Joan calling about the world class meeting.",
+  "scam_score": 0.0,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [],
+  "reason_summary": "The call is about a meeting and contains no suspicious elements.",
+  "created_at_utc": "2026-04-09T05:05:22Z"
+}

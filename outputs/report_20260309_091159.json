@@ -1,0 +1,12 @@
+{
+  "audio_file": "call_20260309_091150.wav",
+  "duration_sec": 8.0,
+  "transcript": "i i'm calling you from the bank to ask you about the rtp",
+  "scam_score": 0.9,
+  "risk": "HIGH-RISK",
+  "action": "BLOCK",
+  "reasons": [
+    "asked for sensitive info (OTP/password/PIN/verification/security code)"
+  ],
+  "created_at_utc": "2026-03-09T02:11:59Z"
+}

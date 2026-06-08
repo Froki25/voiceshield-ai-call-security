@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260510_123325.wav",
+  "duration_sec": 5,
+  "transcript": "Please give me your password to fix your account",
+  "scam_score": 0.98,
+  "risk": "SCAM",
+  "action": "BLOCK",
+  "reasons": [
+    "hard scam keyword match"
+  ],
+  "reason_summary": "Critical scam keywords detected (rule override)",
+  "created_at_utc": "2026-05-10T05:33:33Z"
+}

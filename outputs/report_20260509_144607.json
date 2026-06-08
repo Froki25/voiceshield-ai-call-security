@@ -1,0 +1,15 @@
+{
+  "audio_file": "call_20260509_144555.wav",
+  "duration_sec": 8,
+  "transcript": "This is company 67, please send $100,000 from your bank account to this QR code.",
+  "scam_score": 0.85,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "request for large sum of money",
+    "QR code",
+    "bank account"
+  ],
+  "reason_summary": "Requests for a large sum of money via QR code, combined with a vague request for verification, is a strong indicator of potential scam.",
+  "created_at_utc": "2026-05-09T07:46:07Z"
+}

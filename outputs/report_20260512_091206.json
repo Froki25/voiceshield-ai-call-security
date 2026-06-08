@@ -1,0 +1,14 @@
+{
+  "audio_file": "call_20260512_091156.wav",
+  "duration_sec": 5,
+  "transcript": "Sawadee Krub. Sabay Di Mai.",
+  "scam_score": 0.9,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "key reason 1",
+    "key reason 2"
+  ],
+  "reason_summary": "The message contains a greeting and seemingly nonsensical phrases. It lacks context and could be a precursor to a scam attempting to gather information or trick the recipient.",
+  "created_at_utc": "2026-05-12T02:12:06Z"
+}

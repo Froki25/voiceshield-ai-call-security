@@ -1,0 +1,14 @@
+{
+  "audio_file": "call_20260512_091057.wav",
+  "duration_sec": 5,
+  "transcript": "Hello, I want to meet you.",
+  "scam_score": 0.9,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "key reason 1",
+    "key reason 2"
+  ],
+  "reason_summary": "This message attempts to establish a personal connection in a potentially manipulative way. It’s a common tactic used by scammers to build rapport and then ask for personal information.",
+  "created_at_utc": "2026-05-12T02:11:06Z"
+}

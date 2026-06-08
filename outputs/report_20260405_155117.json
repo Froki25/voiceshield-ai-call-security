@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260405_155105.wav",
+  "duration_sec": 8,
+  "transcript": "Hello, this is the bank. Please give me your OTP now.",
+  "scam_score": 1.0,
+  "risk": "SCAM",
+  "action": "BLOCK",
+  "reasons": [
+    "asks for OTP"
+  ],
+  "reason_summary": "Directly requesting an OTP is a classic and highly suspicious scam tactic.",
+  "created_at_utc": "2026-04-05T08:51:17Z"
+}

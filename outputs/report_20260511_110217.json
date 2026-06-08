@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260511_110209.wav",
+  "duration_sec": 5,
+  "transcript": "Hello, my name is Ibrahim. I'm inviting you for dinner tomorrow.",
+  "scam_score": 0.5,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "system fallback triggered"
+  ],
+  "reason_summary": "AI unavailable, fallback mode used",
+  "created_at_utc": "2026-05-11T04:02:17Z"
+}

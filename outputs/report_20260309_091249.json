@@ -1,0 +1,10 @@
+{
+  "audio_file": "call_20260309_091240.wav",
+  "duration_sec": 8.0,
+  "transcript": "hello can you send me your current information",
+  "scam_score": 0.05,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [],
+  "created_at_utc": "2026-03-09T02:12:49Z"
+}

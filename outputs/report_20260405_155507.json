@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260405_155456.wav",
+  "duration_sec": 8,
+  "transcript": "Hi, this is John calling about tomorrow class meeting.",
+  "scam_score": 0.0,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [
+    "class meeting"
+  ],
+  "reason_summary": "Simple confirmation of a class meeting.",
+  "created_at_utc": "2026-04-05T08:55:07Z"
+}

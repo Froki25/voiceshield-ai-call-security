@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260409_120628.wav",
+  "duration_sec": 8,
+  "transcript": "Hi teacher, I'm calling to ask about the homework deadline.",
+  "scam_score": 0.0,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [
+    "homework deadline"
+  ],
+  "reason_summary": "Simple inquiry about homework deadline, a normal academic interaction.",
+  "created_at_utc": "2026-04-09T05:06:40Z"
+}

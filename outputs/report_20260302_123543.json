@@ -1,0 +1,12 @@
+{
+  "audio_file": "call_20260302_123535.wav",
+  "duration_sec": 6.0,
+  "transcript": "the account has been blocked please send me your password",
+  "scam_score": 0.35,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [
+    "suspicious keywords (low)"
+  ],
+  "created_at_utc": "2026-03-02T05:35:43Z"
+}

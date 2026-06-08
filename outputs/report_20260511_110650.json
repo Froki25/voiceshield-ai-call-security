@@ -1,0 +1,14 @@
+{
+  "audio_file": "call_20260511_110641.wav",
+  "duration_sec": 5,
+  "transcript": "I'm calling to verify your account for security reasons.",
+  "scam_score": 0.9,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "key reason 1",
+    "key reason 2"
+  ],
+  "reason_summary": "The caller is requesting verification of an account, which is a common tactic used by scammers. The request is vague and could be a prelude to identity theft.",
+  "created_at_utc": "2026-05-11T04:06:50Z"
+}

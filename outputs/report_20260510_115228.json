@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260510_115210.wav",
+  "duration_sec": 5,
+  "transcript": "Log on, log on, OTP, password.",
+  "scam_score": 0.5,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "ollama timeout or error"
+  ],
+  "reason_summary": "AI unavailable, fallback mode activated",
+  "created_at_utc": "2026-05-10T04:52:28Z"
+}

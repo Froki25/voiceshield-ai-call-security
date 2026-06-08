@@ -1,0 +1,15 @@
+{
+  "audio_file": "call_20260510_123349.wav",
+  "duration_sec": 5,
+  "transcript": "that we need to check your identity to secure your...",
+  "scam_score": 0.9,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "account verification requests",
+    "identity checks",
+    "vague security warnings"
+  ],
+  "reason_summary": "The phrase \"we need to check your identity to secure your...\" is a classic tactic used in scams. It’s a manipulative attempt to elicit information or pressure the caller into taking action.",
+  "created_at_utc": "2026-05-10T05:33:58Z"
+}

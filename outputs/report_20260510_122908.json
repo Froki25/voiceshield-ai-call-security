@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260510_122900.wav",
+  "duration_sec": 5,
+  "transcript": "Hello, I'm calling to verify your account for security",
+  "scam_score": 0.0,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [
+    "Verification request"
+  ],
+  "reason_summary": "This is a standard security verification call.",
+  "created_at_utc": "2026-05-10T05:29:08Z"
+}

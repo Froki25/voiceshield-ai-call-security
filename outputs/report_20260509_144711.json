@@ -1,0 +1,16 @@
+{
+  "audio_file": "call_20260509_144659.wav",
+  "duration_sec": 8,
+  "transcript": "Give me your credit card number so I can give you more money",
+  "scam_score": 0.95,
+  "risk": "SCAM",
+  "action": "BLOCK",
+  "reasons": [
+    "asking for OTP/password/PIN/card number",
+    "asking for card number",
+    "asking to transfer money",
+    "impersonates bank/security/police"
+  ],
+  "reason_summary": "The transcript explicitly asks for sensitive financial information – a credit card number – which is a clear indicator of a scam.",
+  "created_at_utc": "2026-05-09T07:47:11Z"
+}

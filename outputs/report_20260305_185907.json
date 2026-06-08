@@ -1,0 +1,10 @@
+{
+  "audio_file": "call_20260305_185859.wav",
+  "duration_sec": 7.0,
+  "transcript": "in the need to confirm your credit information for security",
+  "scam_score": 0.05,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [],
+  "created_at_utc": "2026-03-05T11:59:07Z"
+}

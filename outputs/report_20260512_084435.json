@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260512_084425.wav",
+  "duration_sec": 5,
+  "transcript": "",
+  "scam_score": 0.1,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [
+    "safe wording detected"
+  ],
+  "reason_summary": "AI classified call as safe",
+  "created_at_utc": "2026-05-12T01:44:35Z"
+}

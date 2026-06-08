@@ -1,0 +1,10 @@
+{
+  "audio_file": "call_20260305_185808.wav",
+  "duration_sec": 5.0,
+  "transcript": "oh this is the bank please tell me you're all typical",
+  "scam_score": 0.05,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [],
+  "created_at_utc": "2026-03-05T11:58:14Z"
+}

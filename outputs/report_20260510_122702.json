@@ -1,0 +1,11 @@
+{
+  "audio_file": "call_20260510_122653.wav",
+  "duration_sec": 5,
+  "transcript": "I know. I know. That's what it is.",
+  "scam_score": 0.0,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [],
+  "reason_summary": "The user is responding calmly and indicating understanding of the classification.",
+  "created_at_utc": "2026-05-10T05:27:02Z"
+}

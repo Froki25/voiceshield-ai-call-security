@@ -1,0 +1,15 @@
+{
+  "audio_file": "call_20260510_123405.wav",
+  "duration_sec": 5,
+  "transcript": "We need to check your identity to secure your account",
+  "scam_score": 0.9,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "account verification requests",
+    "identity checks",
+    "vague security warnings"
+  ],
+  "reason_summary": "The message requests verification, which is a common tactic used by scammers. It’s a clear attempt to gather personal information.",
+  "created_at_utc": "2026-05-10T05:34:14Z"
+}

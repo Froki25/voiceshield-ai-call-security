@@ -1,0 +1,14 @@
+{
+  "audio_file": "call_20260509_144520.wav",
+  "duration_sec": 5,
+  "transcript": "This is Company 67, please set.",
+  "scam_score": 0.85,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "requesting a specific company name",
+    "lack of further context"
+  ],
+  "reason_summary": "The phrase \"This is Company 67, please set\" is unusual and could be a tactic to disguise a malicious intent. It lacks context and feels slightly detached.",
+  "created_at_utc": "2026-05-09T07:45:29Z"
+}

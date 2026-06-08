@@ -1,0 +1,15 @@
+{
+  "audio_file": "call_20260418_210356.wav",
+  "duration_sec": 8,
+  "transcript": "Hello, my name is Ibrahim and I am inviting you for the night.",
+  "scam_score": 0.85,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "requesting a meeting",
+    "unusual request for a meeting time",
+    "lack of specific details about the meeting location or purpose"
+  ],
+  "reason_summary": "The request to meet ‘for the night’ is unusual and lacks context. It’s a vague invitation and could be a tactic to gather information.",
+  "created_at_utc": "2026-04-18T14:04:08Z"
+}

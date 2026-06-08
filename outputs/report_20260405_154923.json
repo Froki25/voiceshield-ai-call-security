@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260405_154913.wav",
+  "duration_sec": 8,
+  "transcript": "",
+  "scam_score": 0.0,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [
+    "no speech detected"
+  ],
+  "reason_summary": "empty transcript",
+  "created_at_utc": "2026-04-05T08:49:23Z"
+}

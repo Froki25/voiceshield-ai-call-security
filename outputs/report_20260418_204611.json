@@ -1,0 +1,14 @@
+{
+  "audio_file": "call_20260418_204600.wav",
+  "duration_sec": 8,
+  "transcript": "I know my name is Ghati. I'm inviting you for dinner tomorrow.",
+  "scam_score": 0.0,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [
+    "requesting name",
+    "inviting for dinner"
+  ],
+  "reason_summary": "Normal harmless purpose - a simple invitation.",
+  "created_at_utc": "2026-04-18T13:46:11Z"
+}

@@ -1,0 +1,10 @@
+{
+  "audio_file": "call_20260331_100812.wav",
+  "duration_sec": 10.0,
+  "transcript": "hello this is john calling about the middle class meeting",
+  "scam_score": 0.05,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [],
+  "created_at_utc": "2026-03-31T03:08:24Z"
+}

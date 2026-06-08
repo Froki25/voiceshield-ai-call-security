@@ -1,0 +1,10 @@
+{
+  "audio_file": "call_20260304_140602.wav",
+  "duration_sec": 12.0,
+  "transcript": "it was like i have to tell them important thing",
+  "scam_score": 0.05,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [],
+  "created_at_utc": "2026-03-04T07:06:17Z"
+}

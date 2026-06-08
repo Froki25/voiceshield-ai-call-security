@@ -1,0 +1,10 @@
+{
+  "audio_file": "call_20260305_185720.wav",
+  "duration_sec": 5.0,
+  "transcript": "hello hello hello hello hello and know",
+  "scam_score": 0.05,
+  "risk": "SAFE",
+  "action": "FORWARD",
+  "reasons": [],
+  "created_at_utc": "2026-03-05T11:57:26Z"
+}

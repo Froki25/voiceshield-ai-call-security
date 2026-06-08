@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260510_122812.wav",
+  "duration_sec": 5,
+  "transcript": "Send me your password",
+  "scam_score": 0.95,
+  "risk": "SCAM",
+  "action": "BLOCK",
+  "reasons": [
+    "keyword-based detection"
+  ],
+  "reason_summary": "High-risk keywords detected (rule engine)",
+  "created_at_utc": "2026-05-10T05:28:19Z"
+}

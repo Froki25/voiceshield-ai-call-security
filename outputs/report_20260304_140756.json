@@ -1,0 +1,12 @@
+{
+  "audio_file": "call_20260304_140741.wav",
+  "duration_sec": 12.0,
+  "transcript": "my name is blue to take your bank account password",
+  "scam_score": 0.9,
+  "risk": "HIGH-RISK",
+  "action": "BLOCK",
+  "reasons": [
+    "asked for sensitive info (OTP/password/PIN/verification/security code)"
+  ],
+  "created_at_utc": "2026-03-04T07:07:56Z"
+}

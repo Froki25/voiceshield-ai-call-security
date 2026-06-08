@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260409_120328.wav",
+  "duration_sec": 8,
+  "transcript": "Hello, I'm calling you from Dubai. Please send the OTQ.",
+  "scam_score": 0.95,
+  "risk": "SCAM",
+  "action": "BLOCK",
+  "reasons": [
+    "OTP request"
+  ],
+  "reason_summary": "The transcript explicitly requests an OTP (One-Time Password), a key indicator of a scam.",
+  "created_at_utc": "2026-04-09T05:03:43Z"
+}

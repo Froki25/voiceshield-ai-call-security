@@ -1,0 +1,14 @@
+{
+  "audio_file": "call_20260418_205317.wav",
+  "duration_sec": 8,
+  "transcript": "Transfer the money immediately or your account will be suspended today.",
+  "scam_score": 0.95,
+  "risk": "SCAM",
+  "action": "BLOCK",
+  "reasons": [
+    "asking for immediate transfer",
+    "threat of account suspension"
+  ],
+  "reason_summary": "The transcript explicitly threatens suspension of the account if the money is not transferred immediately. This is a clear indication of a scam.",
+  "created_at_utc": "2026-04-18T13:53:28Z"
+}

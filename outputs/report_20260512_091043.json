@@ -1,0 +1,13 @@
+{
+  "audio_file": "call_20260512_091032.wav",
+  "duration_sec": 5,
+  "transcript": "kai faha lukhaya sadhiti",
+  "scam_score": 0.5,
+  "risk": "SUSPICIOUS",
+  "action": "WARN",
+  "reasons": [
+    "non-json AI response"
+  ],
+  "reason_summary": "AI response parsing fallback used",
+  "created_at_utc": "2026-05-12T02:10:43Z"
+}

@@ -1,0 +1,12 @@
+{
+  "audio_file": "call_20260302_130337.wav",
+  "duration_sec": 10.0,
+  "transcript": "name is ibrahim this is a read the security code to me now",
+  "scam_score": 0.9,
+  "risk": "HIGH-RISK",
+  "action": "BLOCK",
+  "reasons": [
+    "asked for sensitive info (OTP/password/PIN/verification/security code)"
+  ],
+  "created_at_utc": "2026-03-02T06:03:48Z"
+}

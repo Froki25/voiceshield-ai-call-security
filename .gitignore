@@ -1,0 +1,40 @@
+# Android Studio and Gradle
+*.iml
+.gradle/
+.idea/
+.kotlin/
+local.properties
+build/
+**/build/
+captures/
+recordings/
+
+# Android packages and signing files
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# Large on-device AI models
+app/src/main/assets/**/*.bin
+
+# Python environment and generated files
+analysis-engine/**/__pycache__/
+analysis-engine/**/.venv/
+analysis-engine/**/.pytest_cache/
+analysis-engine/**/*.pyc
+analysis-engine/**/incoming_audio/
+analysis-engine/**/outputs/
+analysis-engine/**/.env
+analysis-engine/models/
+
+# Private test recordings
+analysis-engine/*.m4a
+analysis-engine/*.mp3
+analysis-engine/*.wav
+analysis-engine/*.aac
+
+# Temporary backup files
+MainViewModel_before_gemma.txt
+analysis-engine/main_before_gemma.py

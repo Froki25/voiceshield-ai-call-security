@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="calls/" />
+        <exclude domain="file" path="call_records.json" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="calls/" />
+        <exclude domain="file" path="call_records.json" />
+    </device-transfer>
+</data-extraction-rules>

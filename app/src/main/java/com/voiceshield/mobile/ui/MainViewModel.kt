@@ -429,26 +429,14 @@ class MainViewModel(
 
 
                 val finalRecommendedAction =
-                    if (
-                        finalRiskLevel !=
-                        RiskLevel.LOW
-                    ) {
-
-                        gemmaResult
-                            ?.recommendedAction
-                            ?.takeIf {
-                                it.isNotBlank()
-                            }
-                            ?: scamResult
-                                .recommendedAction
-                                .name
-
-                    } else {
-
-                        scamResult
+                    gemmaResult
+                        ?.recommendedAction
+                        ?.takeIf {
+                            it.isNotBlank()
+                        }
+                        ?: scamResult
                             .recommendedAction
                             .name
-                    }
 
 
                 val finalModel =

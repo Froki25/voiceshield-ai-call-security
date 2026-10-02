@@ -58,6 +58,8 @@ android {
 
 dependencies {
 
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.17.0")
+
     val composeBom = platform(
         "androidx.compose:compose-bom:2026.08.00"
     )

@@ -10,7 +10,6 @@ import androidx.activity.viewModels
 import com.voiceshield.mobile.data.CaptureMethod
 import com.voiceshield.mobile.ui.MainViewModel
 import com.voiceshield.mobile.ui.VoiceShieldApp
-import com.voiceshield.mobile.ui.theme.VoiceShieldTheme
 import androidx.activity.compose.setContent
 
 class MainActivity : ComponentActivity() {
@@ -22,9 +21,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            VoiceShieldTheme {
-                VoiceShieldApp(viewModel = viewModel)
-            }
+            VoiceShieldApp(viewModel = viewModel)
         }
         handleSharedAudio(intent)
     }

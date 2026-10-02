@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 
 
@@ -205,6 +207,7 @@ class MainViewModel(
 
 
         viewModelScope.launch {
+            container.analysisMutex.withLock {
 
             // =========================================================
             // STEP 1: MARK AS PROCESSING
@@ -331,36 +334,50 @@ class MainViewModel(
                 // =====================================================
                 // STEP 6: OPTIONAL GEMMA ANALYSIS
                 //
-                // If Gemma or FastAPI cannot be reached,
-                // getOrNull() returns null. VoiceShield then
-                // continues using the offline rule result.
+                // A failed local model leaves a clearly labeled rules-only result.
                 // =====================================================
 
-                val gemmaResult =
+                val gemmaAttempt =
                     container
                         .gemmaApiClient
                         .analyze(
                             transcription.transcript
                         )
-                        .getOrNull()
+
+                val gemmaResult = gemmaAttempt.getOrNull()
+                val gemmaStatus = if (gemmaResult != null) {
+                    "Gemma ran on this phone. "
+                } else {
+                    "Rules only. Gemma did not run successfully: ${gemmaAttempt.exceptionOrNull()?.message ?: "unknown error"} "
+                }
 
 
                 // =====================================================
                 // STEP 7: COMBINE RULES AND GEMMA
                 //
                 // Safety-first policy:
-                // use the highest score from either analyzer.
+                // use the highest score from either analyzer, while requiring
+                // stronger support before a model-only medium result can raise
+                // a clean rules result. This prevents ordinary conversations
+                // from becoming suspicious because of a Gemma false positive.
                 // =====================================================
 
+                val gemmaCanRaiseRisk =
+                    gemmaResult != null &&
+                        (
+                            gemmaResult.scamScore >= 0.75 ||
+                                scamResult.scamScore >= 0.35
+                            )
+
                 val finalScore =
-                    maxOf(
-
-                        scamResult.scamScore,
-
-                        gemmaResult
-                            ?.scamScore
-                            ?: 0.0,
-                    )
+                    if (gemmaCanRaiseRisk) {
+                        maxOf(
+                            scamResult.scamScore,
+                            gemmaResult?.scamScore ?: 0.0,
+                        )
+                    } else {
+                        scamResult.scamScore
+                    }
 
 
                 val finalRiskLevel =
@@ -380,7 +397,7 @@ class MainViewModel(
                 val finalReasonSummary =
                     when {
 
-                        gemmaResult == null ->
+                        gemmaResult == null || !gemmaCanRaiseRisk ->
 
                             scamResult.reasonSummary
 
@@ -438,7 +455,7 @@ class MainViewModel(
                     if (
                         gemmaResult != null
                     ) {
-                        "voiceshield-hybrid-v1.0"
+                        "voiceshield-hybrid-ondevice-v1.0"
                     } else {
                         scamResult.model
                     }
@@ -506,7 +523,7 @@ class MainViewModel(
                             finalScore,
 
                         reasonSummary =
-                            finalReasonSummary,
+                            gemmaStatus + finalReasonSummary,
 
                         recommendedAction =
                             finalRecommendedAction,
@@ -525,8 +542,10 @@ class MainViewModel(
                     )
 
 
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (
-                error: Throwable
+                error: Exception
             ) {
 
                 // =====================================================
@@ -583,6 +602,7 @@ class MainViewModel(
                 temporaryWav
                     ?.delete()
             }
+            } // analysisMutex
         }
     }
 

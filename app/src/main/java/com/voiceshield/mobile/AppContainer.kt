@@ -12,6 +12,7 @@ import com.voiceshield.mobile.data.CaptureMethod
 import com.voiceshield.mobile.data.FileCallRepository
 import com.voiceshield.mobile.data.ScreeningEventStore
 import java.io.File
+import kotlinx.coroutines.sync.Mutex
 
 
 class AppContainer(
@@ -56,11 +57,12 @@ class AppContainer(
         ScamAnalyzer()
 
 
-    // Gemma runs through the FastAPI server.
-    // If unavailable, the app will keep using
-    // the existing offline rule analyzer.
+    // Serialize Whisper and Gemma across calls to bound native memory use.
+    val analysisMutex = Mutex()
+
+    // Gemma runs locally. Rules remain available if model loading fails.
     val gemmaApiClient =
-        GemmaApiClient()
+        GemmaApiClient(appContext)
 
 
     val analysisCacheDirectory =

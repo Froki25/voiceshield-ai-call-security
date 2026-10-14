@@ -1,10 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-
+    <!-- Phone hardware is optional -->
     <uses-feature
         android:name="android.hardware.telephony"
         android:required="false" />
+
+    <!-- Access Samsung call recordings -->
+    <uses-permission
+        android:name="android.permission.READ_MEDIA_AUDIO" />
+
+    <!-- Detect phone call state: ringing / active / ended -->
+    <uses-permission
+        android:name="android.permission.READ_PHONE_STATE" />
+
+    <!-- Older Android audio access -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
 
     <application
         android:name=".VoiceShieldApplication"
@@ -22,26 +36,45 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop">
+
+            <!-- Normal app launcher -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Existing audio Share → VoiceShield support -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="audio/*" />
             </intent-filter>
+
         </activity>
 
+        <!-- Existing call screening service -->
         <service
             android:name=".screening.VoiceShieldCallScreeningService"
             android:exported="true"
             android:permission="android.permission.BIND_SCREENING_SERVICE">
+
             <intent-filter>
                 <action android:name="android.telecom.CallScreeningService" />
             </intent-filter>
+
         </service>
+
+        <!-- Watches phone state changes -->
+        <receiver
+            android:name=".CallStateReceiver"
+            android:enabled="true"
+            android:exported="false">
+
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+
+        </receiver>
 
     </application>
 

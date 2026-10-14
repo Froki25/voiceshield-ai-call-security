@@ -1,6 +1,7 @@
 package com.voiceshield.mobile.ui
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -75,6 +76,73 @@ class MainViewModel(
         container
             .callRepository
             .calls
+
+
+    // =================================================================
+    // RECOVER INTERRUPTED ANALYSIS
+    //
+    // If VoiceShield was killed or force-stopped during analysis,
+    // a saved call can remain in PROCESSING. Reset those calls to
+    // FAILED on the next ViewModel creation so they can be analyzed again.
+    // =================================================================
+
+    init {
+
+        viewModelScope.launch {
+
+            val interruptedCalls =
+                container
+                    .callRepository
+                    .calls
+                    .value
+                    .filter { call ->
+
+                        call.analysisStatus ==
+                            AnalysisStatus.PROCESSING
+                    }
+
+            interruptedCalls.forEach { call ->
+
+                container
+                    .callRepository
+                    .updateAnalysis(
+
+                        callId =
+                            call.id,
+
+                        status =
+                            AnalysisStatus.FAILED,
+
+                        riskLevel =
+                            call.riskLevel,
+
+                        transcript =
+                            call.transcript,
+
+                        scamScore =
+                            call.scamScore,
+
+                        reasonSummary =
+                            call.reasonSummary,
+
+                        recommendedAction =
+                            call.recommendedAction,
+
+                        evidence =
+                            call.evidence,
+
+                        analysisModel =
+                            call.analysisModel,
+
+                        analysisProcessingMs =
+                            call.analysisProcessingMs,
+
+                        errorMessage =
+                            "Previous analysis was interrupted. Please analyze again.",
+                    )
+            }
+        }
+    }
 
 
     val lastScreeningEvent:
@@ -294,7 +362,27 @@ class MainViewModel(
 
 
                 // =====================================================
-                // STEP 4: ON-DEVICE WHISPER
+                // STEP 4: SPEAKER DIARIZATION
+                // =====================================================
+
+                val speakerSegments =
+                    container
+                        .speakerDiarizer
+                        .diarize(
+                            wavFile = temporaryWav,
+                            expectedSpeakers = 2,
+                        )
+
+                speakerSegments.forEach { segment ->
+                    Log.d(
+                        "VoiceShieldDiarization",
+                        "${segment.startSeconds} -- ${segment.endSeconds} ${segment.speakerLabel} confidence=${segment.confidence}",
+                    )
+                }
+
+
+                // =====================================================
+                // STEP 5: ON-DEVICE WHISPER
                 // =====================================================
 
                 val transcription =
@@ -303,6 +391,14 @@ class MainViewModel(
                         .transcribe(
                             temporaryWav
                         )
+
+
+                transcription.segments.forEachIndexed { index, segment ->
+                    Log.d(
+                        "VoiceShieldWhisperSegment",
+                        "#$index ${segment.startSec} -- ${segment.endSec}: ${segment.text}",
+                    )
+                }
 
 
                 require(
@@ -314,8 +410,22 @@ class MainViewModel(
                 }
 
 
+                val speakerTranscript =
+                    container
+                        .speakerTranscriptFormatter
+                        .format(
+                            transcriptSegments = transcription.segments,
+                            speakerSegments = speakerSegments,
+                        )
+
+                Log.d(
+                    "VoiceShieldSpeakerTranscript",
+                    "Speaker transcript:\\n$speakerTranscript",
+                )
+
+
                 // =====================================================
-                // STEP 5: OFFLINE RULE ANALYSIS
+                // STEP 6: OFFLINE RULE ANALYSIS
                 // =====================================================
 
                 val scamResult =
@@ -356,24 +466,30 @@ class MainViewModel(
                 // STEP 7: COMBINE RULES AND GEMMA
                 //
                 // Safety-first policy:
-                // use the highest score from either analyzer, while requiring
-                // stronger support before a model-only medium result can raise
-                // a clean rules result. This prevents ordinary conversations
-                // from becoming suspicious because of a Gemma false positive.
+                // Gemma may add context, but it cannot raise a clean
+                // rule-based result by itself.
+                //
+                // This prevents a Gemma hallucination from turning an
+                // ordinary call into MEDIUM or HIGH risk.
+                //
+                // Gemma is allowed to raise the score only when the
+                // deterministic analyzer already found supporting scam
+                // evidence or reached MEDIUM/HIGH risk itself.
                 // =====================================================
+
+                val ruleHasScamSupport =
+                    scamResult.scamScore >= 0.35 ||
+                        scamResult.evidence.isNotEmpty()
 
                 val gemmaCanRaiseRisk =
                     gemmaResult != null &&
-                        (
-                            gemmaResult.scamScore >= 0.75 ||
-                                scamResult.scamScore >= 0.35
-                            )
+                        ruleHasScamSupport
 
                 val finalScore =
                     if (gemmaCanRaiseRisk) {
                         maxOf(
                             scamResult.scamScore,
-                            gemmaResult?.scamScore ?: 0.0,
+                            gemmaResult!!.scamScore,
                         )
                     } else {
                         scamResult.scamScore
@@ -397,7 +513,12 @@ class MainViewModel(
                 val finalReasonSummary =
                     when {
 
-                        gemmaResult == null || !gemmaCanRaiseRisk ->
+                        gemmaResult == null ->
+
+                            scamResult.reasonSummary
+
+
+                        !gemmaCanRaiseRisk ->
 
                             scamResult.reasonSummary
 
@@ -429,14 +550,23 @@ class MainViewModel(
 
 
                 val finalRecommendedAction =
-                    gemmaResult
-                        ?.recommendedAction
-                        ?.takeIf {
-                            it.isNotBlank()
-                        }
-                        ?: scamResult
+                    if (gemmaCanRaiseRisk) {
+
+                        gemmaResult
+                            ?.recommendedAction
+                            ?.takeIf {
+                                it.isNotBlank()
+                            }
+                            ?: scamResult
+                                .recommendedAction
+                                .name
+
+                    } else {
+
+                        scamResult
                             .recommendedAction
                             .name
+                    }
 
 
                 val finalModel =
@@ -505,7 +635,9 @@ class MainViewModel(
                             finalRiskLevel,
 
                         transcript =
-                            transcription.transcript,
+                            speakerTranscript.ifBlank {
+                                transcription.transcript
+                            },
 
                         scamScore =
                             finalScore,

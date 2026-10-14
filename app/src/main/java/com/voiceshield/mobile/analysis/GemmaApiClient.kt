@@ -2,6 +2,7 @@ package com.voiceshield.mobile.analysis
 
 import android.content.Context
 import android.os.SystemClock
+import android.util.Log
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
@@ -10,38 +11,22 @@ import com.google.ai.edge.litertlm.SamplerConfig
 import com.voiceshield.mobile.data.RiskLevel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 import java.io.File
-import kotlin.coroutines.coroutineContext
-
 
 data class GemmaAnalysisResult(
-
     val riskLevel: RiskLevel,
-
     val scamScore: Double,
-
     val reasons: List<String>,
-
     val evidence: List<String>,
-
     val recommendedAction: String,
-
     val model: String,
-
     val processingMs: Long,
 )
-
-
-// =====================================================================
-// ON-DEVICE GEMMA ANALYZER
-//
-// Gemma 3 1B
-// LiteRT-LM
-// Runs locally on the Android phone.
-// =====================================================================
 
 class GemmaApiClient(
     context: Context,
@@ -50,55 +35,33 @@ class GemmaApiClient(
     private val appContext =
         context.applicationContext
 
+    companion object {
+        private const val TAG = "VoiceShieldGemma"
 
-    // =================================================================
-    // ANALYZE TRANSCRIPT
-    // =================================================================
+        // Gemma is optional.
+        // If generation takes longer than this,
+        // VoiceShield falls back to the rule-based result.
+        private const val GEMMA_TIMEOUT_MS = 45_000L
+    }
 
     suspend fun analyze(
         transcript: String,
     ): Result<GemmaAnalysisResult> =
-
-        withContext(
-            Dispatchers.Default
-        ) {
+        withContext(Dispatchers.Default) {
 
             try {
 
-
-                // -----------------------------------------------------
-                // Basic input validation
-                // -----------------------------------------------------
-
-                require(
-                    transcript.isNotBlank()
-                ) {
-
+                require(transcript.isNotBlank()) {
                     "The transcript is empty."
                 }
 
-
-                // For the current mobile prototype,
-                // keep Gemma input reasonably small.
-                //
-                // The rule analyzer can still inspect
-                // the full transcript independently.
-
                 require(
                     transcript
-                        .toByteArray(
-                            Charsets.UTF_8
-                        )
+                        .toByteArray(Charsets.UTF_8)
                         .size <= 2500
                 ) {
-
                     "This Gemma version supports short transcripts up to 2,500 UTF-8 bytes. Rules analyzed the full call."
                 }
-
-
-                // -----------------------------------------------------
-                // Locate Gemma model
-                // -----------------------------------------------------
 
                 val model =
                     File(
@@ -106,242 +69,192 @@ class GemmaApiClient(
                         "models/gemma3-1b.litertlm",
                     )
 
-
                 check(
                     model.isFile &&
-                    model.length() > 100_000_000L
+                        model.length() > 100_000_000L
                 ) {
-
                     "Gemma model is missing or incomplete. Install gemma3-1b.litertlm first."
                 }
 
-
-                val started =
+                val totalStarted =
                     SystemClock.elapsedRealtime()
 
-
-                // -----------------------------------------------------
-                // LiteRT-LM engine
-                // -----------------------------------------------------
+                Log.d(
+                    TAG,
+                    "Gemma analysis started."
+                )
 
                 val engineConfig =
                     EngineConfig(
-
-                        modelPath =
-                            model.absolutePath,
-
-                        backend =
-                            Backend.CPU(),
-
+                        modelPath = model.absolutePath,
+                        backend = Backend.CPU(),
                         cacheDir =
                             appContext
                                 .cacheDir
                                 .absolutePath,
                     )
 
-
-                // Short output is intentional.
-                //
-                // Previously Gemma produced long arrays of reasons
-                // and evidence. That increased the chance that the
-                // JSON would be cut off before completion.
-                //
-                // Now Gemma only returns:
-                //
-                // risk
-                // score
-                // summary
-                // advice
-
                 val conversationConfig =
                     ConversationConfig(
-
                         samplerConfig =
                             SamplerConfig(
-
                                 topK = 1,
-
                                 topP = 1.0,
-
                                 temperature = 0.0,
                             ),
 
-                        maxOutputToken = 256,
+                        // The report is only a tiny JSON object.
+                        // 128 tokens is enough and prevents
+                        // unnecessarily long generation.
+                        maxOutputToken = 128,
                     )
 
-
                 val gemmaResult =
+                    Engine(engineConfig).use { engine ->
 
-                    Engine(
-                        engineConfig
-                    ).use { engine ->
-
+                        val initializeStarted =
+                            SystemClock.elapsedRealtime()
 
                         engine.initialize()
 
+                        Log.d(
+                            TAG,
+                            "Engine initialized in ${
+                                SystemClock.elapsedRealtime() -
+                                    initializeStarted
+                            } ms"
+                        )
 
-                        coroutineContext
-                            .ensureActive()
-
-
-                        // =============================================
-                        // FIRST ATTEMPT
-                        // =============================================
-
-                        val firstOutput =
-
-                            engine
-                                .createConversation(
-                                    conversationConfig
-                                )
-                                .use { conversation ->
-
-
-                                    conversation
-                                        .sendMessage(
-                                            prompt(
-                                                transcript
-                                            )
-                                        )
-                                        .toString()
-                                }
-
-
-                        try {
-
-
-                            parse(
-
-                                raw =
-                                    firstOutput,
-
-                                elapsed =
-                                    SystemClock
-                                        .elapsedRealtime() -
-                                    started,
+                        engine
+                            .createConversation(
+                                conversationConfig
                             )
+                            .use { conversation ->
 
+                                val output =
+                                    StringBuilder()
 
-                        } catch (
-                            firstParseError: Exception
-                        ) {
+                                val generationStarted =
+                                    SystemClock.elapsedRealtime()
 
+                                try {
 
-                            // =========================================
-                            // AUTOMATIC RETRY
-                            //
-                            // If Gemma returned malformed JSON,
-                            // automatically ask one more time using an
-                            // even stricter prompt.
-                            // =========================================
-
-                            coroutineContext
-                                .ensureActive()
-
-
-                            val retryOutput =
-
-                                engine
-                                    .createConversation(
-                                        conversationConfig
-                                    )
-                                    .use { conversation ->
-
+                                    withTimeout(
+                                        GEMMA_TIMEOUT_MS
+                                    ) {
 
                                         conversation
-                                            .sendMessage(
-                                                retryPrompt(
-                                                    transcript
-                                                )
+                                            .sendMessageAsync(
+                                                prompt(transcript)
                                             )
-                                            .toString()
+                                            .collect { message ->
+
+                                                output.append(
+                                                    message.toString()
+                                                )
+                                            }
                                     }
 
+                                } catch (
+                                    timeout: TimeoutCancellationException
+                                ) {
 
-                            try {
+                                    Log.w(
+                                        TAG,
+                                        "Gemma generation timed out after ${GEMMA_TIMEOUT_MS} ms."
+                                    )
 
+                                    runCatching {
+                                        conversation.cancelProcess()
+                                    }
+
+                                    throw IllegalStateException(
+                                        "Gemma analysis timed out after 45 seconds. Rules were used instead."
+                                    )
+                                }
+
+                                val generationMs =
+                                    SystemClock.elapsedRealtime() -
+                                        generationStarted
+
+                                Log.d(
+                                    TAG,
+                                    "Gemma generation finished in $generationMs ms"
+                                )
+
+                                val rawOutput =
+                                    output
+                                        .toString()
+                                        .trim()
+
+                                Log.d(
+                                    TAG,
+                                    "Gemma raw output: $rawOutput"
+                                )
 
                                 parse(
-
-                                    raw =
-                                        retryOutput,
-
+                                    raw = rawOutput,
                                     elapsed =
-                                        SystemClock
-                                            .elapsedRealtime() -
-                                        started,
-                                )
-
-
-                            } catch (
-                                secondParseError: Exception
-                            ) {
-
-
-                                throw IllegalStateException(
-
-                                    "Gemma returned an invalid structured response after retry.",
-
-                                    secondParseError,
+                                        SystemClock.elapsedRealtime() -
+                                            totalStarted,
                                 )
                             }
-                        }
                     }
 
-
-                coroutineContext
-                    .ensureActive()
-
+                Log.d(
+                    TAG,
+                    "Gemma analysis completed in ${
+                        SystemClock.elapsedRealtime() -
+                            totalStarted
+                    } ms"
+                )
 
                 Result.success(
                     gemmaResult
                 )
 
-
             } catch (
                 cancelled: CancellationException
             ) {
 
-
                 throw cancelled
-
 
             } catch (
                 error: Exception
             ) {
 
+                Log.e(
+                    TAG,
+                    "Gemma analysis failed: ${error.message}",
+                    error,
+                )
 
                 Result.failure(
                     error
                 )
 
-
             } catch (
                 error: LinkageError
             ) {
 
+                Log.e(
+                    TAG,
+                    "Gemma runtime linkage error.",
+                    error,
+                )
 
                 Result.failure(
-
                     IllegalStateException(
-
                         "Gemma runtime could not load on this device.",
-
                         error,
                     )
                 )
             }
         }
 
-
-    // =================================================================
-    // PRIMARY GEMMA PROMPT
-    // =================================================================
-
     private fun prompt(
         transcript: String,
     ): String =
-
         """
         You are the AI analysis component of VoiceShield.
 
@@ -361,9 +274,12 @@ class GemmaApiClient(
 
         Important:
         A person saying "never share your OTP" is NOT automatically a scam.
-        Ordinary conversations about work, university, lunch, meetings, family,
-        travel, or daily activities should normally be LOW risk unless there are
-        real scam indicators.
+
+        Ordinary conversations about work, university, lunch, meetings,
+        family, travel, or daily activities should normally be LOW risk
+        unless there are real scam indicators.
+
+        Do not invent information that is not present in the transcript.
 
         Return ONLY one valid JSON object.
 
@@ -378,8 +294,8 @@ class GemmaApiClient(
         {
           "risk": "LOW",
           "score": 10,
-          "summary": "This appears to be a normal conversation about meeting to discuss work.",
-          "advice": "No special action is needed. Continue normally."
+          "summary": "This appears to be a normal conversation.",
+          "advice": "No special action is needed."
         }
 
         Risk levels:
@@ -407,287 +323,115 @@ class GemmaApiClient(
         """
             .trimIndent()
 
-
-    // =================================================================
-    // STRICT RETRY PROMPT
-    // =================================================================
-
-    private fun retryPrompt(
-        transcript: String,
-    ): String =
-
-        """
-        Analyze this phone-call transcript for scam risk.
-
-        Return ONLY valid JSON.
-
-        No Markdown.
-        No explanation outside the JSON.
-        No arrays.
-        No transcript quotes.
-        No extra fields.
-
-        Exact format:
-
-        {"risk":"LOW","score":10,"summary":"Short explanation.","advice":"Short recommendation."}
-
-        risk must be LOW, MEDIUM, or HIGH.
-
-        score must be between 0 and 100.
-
-        LOW = 0-34
-        MEDIUM = 35-74
-        HIGH = 75-100
-
-        Keep summary under 20 words.
-        Keep advice under 25 words.
-
-        TRANSCRIPT:
-        ${JSONObject.quote(transcript)}
-        """
-            .trimIndent()
-
-
-    // =================================================================
-    // PARSE GEMMA RESULT
-    // =================================================================
-
     private fun parse(
-
         raw: String,
-
         elapsed: Long,
-
     ): GemmaAnalysisResult {
 
-
-        // -------------------------------------------------------------
-        // Gemma may occasionally add markdown or text around JSON.
-        //
-        // Instead of demanding that the entire response is exactly
-        // JSON, extract the first complete JSON object.
-        // -------------------------------------------------------------
-
         val text =
-            extractJsonObject(
-                raw
-            )
+            extractJsonObject(raw)
                 ?: throw IllegalArgumentException(
                     "Gemma returned an incomplete report."
                 )
 
-
         val json =
-            JSONObject(
-                text
-            )
-
-
-        // -------------------------------------------------------------
-        // SCORE
-        // -------------------------------------------------------------
+            JSONObject(text)
 
         val scoreValue =
-            json.opt(
-                "score"
-            )
-
+            json.opt("score")
 
         val score =
-
-            when (
-                scoreValue
-            ) {
-
+            when (scoreValue) {
 
                 is Number ->
-
-                    scoreValue
-                        .toDouble()
-
+                    scoreValue.toDouble()
 
                 is String ->
-
                     scoreValue
                         .toDoubleOrNull()
                         ?: throw IllegalArgumentException(
                             "Gemma returned an invalid score."
                         )
 
-
                 else ->
-
                     throw IllegalArgumentException(
                         "Gemma returned an invalid score."
                     )
             }
 
-
         require(
             score.isFinite() &&
-            score in 0.0..100.0
+                score in 0.0..100.0
         ) {
-
             "Gemma score was outside 0-100."
         }
 
-
-        // -------------------------------------------------------------
-        // SUMMARY
-        // -------------------------------------------------------------
-
         val summaryValue =
-            json.opt(
-                "summary"
-            )
-
+            json.opt("summary")
 
         val summary =
-
-            if (
-                summaryValue is String
-            ) {
-
-                summaryValue
-                    .trim()
-
+            if (summaryValue is String) {
+                summaryValue.trim()
             } else {
-
                 ""
             }
 
-
-        require(
-            summary.isNotBlank()
-        ) {
-
+        require(summary.isNotBlank()) {
             "Gemma returned no explanation."
         }
 
-
-        // -------------------------------------------------------------
-        // DETERMINE FINAL GEMMA RISK FROM SCORE
-        //
-        // We derive the risk level ourselves rather than trusting
-        // whatever text Gemma placed in the risk field.
-        // -------------------------------------------------------------
-
         val level =
-
             when {
 
-
                 score >= 75.0 ->
-
                     RiskLevel.HIGH
 
-
                 score >= 35.0 ->
-
                     RiskLevel.MEDIUM
 
-
                 else ->
-
                     RiskLevel.LOW
             }
 
-
-        // -------------------------------------------------------------
-        // ADVICE
-        //
-        // Gemma may provide contextual advice.
-        //
-        // If it does not, VoiceShield always has a deterministic
-        // recommendation based on the risk level.
-        // -------------------------------------------------------------
-
         val adviceValue =
-            json.opt(
-                "advice"
-            )
-
+            json.opt("advice")
 
         val gemmaAdvice =
-
-            if (
-                adviceValue is String
-            ) {
-
-                adviceValue
-                    .trim()
-
+            if (adviceValue is String) {
+                adviceValue.trim()
             } else {
-
                 ""
             }
 
-
         val finalAdvice =
-
-            if (
-                gemmaAdvice.isNotBlank()
-            ) {
-
+            if (gemmaAdvice.isNotBlank()) {
                 gemmaAdvice
-
             } else {
-
-                defaultRecommendation(
-                    level
-                )
+                defaultRecommendation(level)
             }
 
-
-        // -------------------------------------------------------------
-        // IMPORTANT
-        //
-        // Gemma no longer generates evidence arrays.
-        //
-        // Evidence should come from VoiceShield's deterministic
-        // transcript-matching / rule analysis so the UI only shows
-        // phrases that really appeared in the call.
-        // -------------------------------------------------------------
-
         return GemmaAnalysisResult(
-
-            riskLevel =
-                level,
-
-            scamScore =
-                score / 100.0,
-
+            riskLevel = level,
+            scamScore = score / 100.0,
             reasons =
-                listOf(
-                    summary
-                ),
+                listOf(summary),
 
-            evidence =
-                emptyList(),
+            // Evidence remains rule-based so
+            // VoiceShield does not display
+            // hallucinated transcript evidence.
+            evidence = emptyList(),
 
-            recommendedAction =
-                finalAdvice,
-
-            model =
-                "gemma3-1b-litertlm-cpu",
-
-            processingMs =
-                elapsed,
+            recommendedAction = finalAdvice,
+            model = "gemma3-1b-litertlm-cpu",
+            processingMs = elapsed,
         )
     }
-
-
-    // =================================================================
-    // EXTRACT JSON
-    // =================================================================
 
     private fun extractJsonObject(
         raw: String,
     ): String? {
 
-
         val cleaned =
-
             raw
                 .trim()
                 .replace(
@@ -701,68 +445,40 @@ class GemmaApiClient(
                 )
                 .trim()
 
-
         val start =
-            cleaned
-                .indexOf(
-                    '{'
-                )
-
+            cleaned.indexOf('{')
 
         val end =
-            cleaned
-                .lastIndexOf(
-                    '}'
-                )
-
+            cleaned.lastIndexOf('}')
 
         if (
             start < 0 ||
             end <= start
         ) {
-
             return null
         }
 
-
-        return cleaned
-            .substring(
-                start,
-                end + 1,
-            )
+        return cleaned.substring(
+            start,
+            end + 1,
+        )
     }
-
-
-    // =================================================================
-    // GUARANTEED FALLBACK RECOMMENDATION
-    // =================================================================
 
     private fun defaultRecommendation(
         riskLevel: RiskLevel,
     ): String =
-
-        when (
-            riskLevel
-        ) {
-
+        when (riskLevel) {
 
             RiskLevel.LOW ->
-
                 "No strong scam indicators were detected. No special action is needed. Continue normally, but avoid sharing sensitive information with unverified callers."
 
-
             RiskLevel.MEDIUM ->
-
                 "Be cautious. Do not share sensitive information or send money. Verify the caller through a trusted or official channel before continuing."
 
-
             RiskLevel.HIGH ->
-
                 "Do not share OTPs, passwords, bank details, or send money. End the call if you are being pressured and independently contact the organization through its official channel."
 
-
             RiskLevel.NOT_ANALYZED ->
-
                 "Review the call before taking any sensitive action."
         }
 }

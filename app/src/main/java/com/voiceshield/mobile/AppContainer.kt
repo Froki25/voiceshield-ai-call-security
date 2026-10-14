@@ -5,6 +5,8 @@ import com.voiceshield.mobile.analysis.AudioToWavConverter
 import com.voiceshield.mobile.analysis.GemmaApiClient
 import com.voiceshield.mobile.analysis.OnDeviceTranscriber
 import com.voiceshield.mobile.analysis.ScamAnalyzer
+import com.voiceshield.mobile.analysis.SpeakerDiarizer
+import com.voiceshield.mobile.analysis.SpeakerTranscriptFormatter
 import com.voiceshield.mobile.capture.CaptureAdapter
 import com.voiceshield.mobile.capture.ContentUriCaptureAdapter
 import com.voiceshield.mobile.data.CallRepository
@@ -51,6 +53,16 @@ class AppContainer(
         OnDeviceTranscriber(
             appContext
         )
+
+
+    val speakerDiarizer =
+        SpeakerDiarizer(
+            appContext
+        )
+
+
+    val speakerTranscriptFormatter =
+        SpeakerTranscriptFormatter()
 
 
     val scamAnalyzer =

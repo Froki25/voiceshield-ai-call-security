@@ -38,3 +38,10 @@ analysis-engine/*.aac
 # Temporary backup files
 MainViewModel_before_gemma.txt
 analysis-engine/main_before_gemma.py
+# Local VoiceShield development/test files
+/*.m4a
+/*.wav
+/classes.jar
+/0.35
+/whisper-test-models/
+*.bak*

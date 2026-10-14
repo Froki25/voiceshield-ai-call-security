@@ -530,7 +530,7 @@ private fun CallDetailScreen(call: CallRecord, playback: PlaybackState, onToggle
                 }
                 2 -> item {
                     VoiceCard {
-                        SectionHeading("Full transcript", "Whisper transcription", if (call.transcript.isNotBlank()) "Copy" else null, { clipboard.setText(AnnotatedString(call.transcript)) })
+                        SectionHeading("Full transcript", "Whisper + speaker diarization", if (call.transcript.isNotBlank()) "Copy" else null, { clipboard.setText(AnnotatedString(call.transcript)) })
                         Spacer(Modifier.height(16.dp))
                         SelectionContainer { Text(call.transcript.ifBlank { "No transcript was saved." }, style = MaterialTheme.typography.bodyLarge) }
                     }

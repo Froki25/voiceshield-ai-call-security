@@ -58,6 +58,8 @@ android {
 
 dependencies {
 
+    implementation(files("libs/sherpa-onnx-1.13.8.aar"))
+
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.17.0")
 
     val composeBom = platform(
